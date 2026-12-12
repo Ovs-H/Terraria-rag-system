@@ -4,4 +4,6 @@ index_store
 qdrant_storage
 .env
 .streamlit/secrets.toml
+__pycache__/
+*.py[cod]
 

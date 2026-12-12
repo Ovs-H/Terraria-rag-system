@@ -3,5 +3,6 @@ sentence-transformers>=3,<7
 qdrant-client>=1.12,<2
 pypdf>=5,<7
 requests>=2.32,<3
+beautifulsoup4>=4.12,<5
 numpy>=1.26,<3
 tqdm>=4.66,<5
