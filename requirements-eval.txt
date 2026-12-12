@@ -1,0 +1,6 @@
+-r requirements-app.txt
+ragas==0.4.4
+langchain-openai
+langchain-core
+pandas
+xlsxwriter

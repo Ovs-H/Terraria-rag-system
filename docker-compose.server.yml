@@ -1,0 +1,39 @@
+# Existing classroom host only. Fresh hosts should use docker-compose.yml.
+name: terraria-rag
+services:
+  qdrant:
+    container_name: terraria-qdrant
+    image: qdrant/qdrant@sha256:0425e3e03e7fd9b3dc95c4214546afe19de2eb2e28ca621441a56663ac6e1f46
+    restart: unless-stopped
+    volumes:
+      - terraria_data:/qdrant/storage
+  app:
+    container_name: terraria-app
+    image: duma-rag-app:latest
+    restart: unless-stopped
+    working_dir: /terraria
+    entrypoint: [python]
+    command: [-m, streamlit, run, app.py, --server.address=0.0.0.0, --server.port=8502, --server.headless=true, --browser.gatherUsageStats=false]
+    env_file: .env
+    environment:
+      QDRANT_URL: http://qdrant:6333
+      EMBEDDING_MODEL: intfloat/multilingual-e5-base
+      HF_HUB_CACHE: /models
+      SENTENCE_TRANSFORMERS_HOME: /models
+      HF_HUB_OFFLINE: "1"
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    ports:
+      - "8502:8502"
+    volumes:
+      - .:/terraria
+      - cached_models:/models:ro
+    depends_on:
+      - qdrant
+volumes:
+  terraria_data:
+    external: true
+    name: terraria_qdrant
+  cached_models:
+    external: true
+    name: duma-rag_embeddings_cache

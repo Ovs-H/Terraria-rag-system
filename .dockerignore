@@ -1,0 +1,7 @@
+.git
+.venv
+__pycache__
+qdrant_storage
+index_store
+.env
+Presentations & Docs

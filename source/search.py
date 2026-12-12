@@ -3,6 +3,7 @@
 """
 
 import sys
+import os
 
 from sentence_transformers import SentenceTransformer
 
@@ -13,7 +14,7 @@ from qdrant_store import (
 
 
 QUERY_PREFIX = "query: "
-MODEL_NAME = "intfloat/multilingual-e5-small"
+MODEL_NAME = os.getenv("EMBEDDING_MODEL", "intfloat/multilingual-e5-small")
 
 
 def search(

@@ -4,6 +4,7 @@
 """
 
 import json
+import os
 import argparse
 from pathlib import Path
 
@@ -35,6 +36,8 @@ def chunk_text(text: str, chunk_size: int, overlap: int) -> list[str]:
     Нарезает текст на чанки по СЛОВАМ, чтобы не разрывать слова пополам.
     chunk_size и overlap указываются в количестве слов.
     """
+    if chunk_size <= 0 or overlap < 0 or overlap >= chunk_size:
+        raise ValueError("Require chunk_size > 0 and 0 <= overlap < chunk_size")
     words = text.split()
     if not words:
         return []
@@ -83,7 +86,7 @@ def main():
     parser.add_argument("--overlap", type=int, default=50)
     parser.add_argument(
         "--model",
-        default="intfloat/multilingual-e5-small",
+        default=os.getenv("EMBEDDING_MODEL", "intfloat/multilingual-e5-small"),
         help="Модель sentence-transformers (для E5 нужны префиксы)",
     )
     parser.add_argument("--batch-size", type=int, default=64)
