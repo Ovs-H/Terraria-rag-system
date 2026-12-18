@@ -1,4 +1,5 @@
 """Evaluate actual RAG outputs; saves per-question scores and run provenance."""
+import hashlib
 import json
 import os
 import sys
@@ -8,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "source"))
 from sentence_transformers import SentenceTransformer
 from search import search, MODEL_NAME
 from qdrant_store import get_client
-from generation import generate_answer
+from generation import SYSTEM_PROMPT, generate_answer
 
 def main():
     from ragas import EvaluationDataset, SingleTurnSample, evaluate
@@ -20,6 +21,11 @@ def main():
     from ragas.run_config import RunConfig
     root = Path(__file__).parent
     golden = json.loads((root / "golden_set.json").read_text())
+    prompt_id = hashlib.sha256(SYSTEM_PROMPT.encode()).hexdigest()[:12]
+    root = root / "runs" / prompt_id
+    root.mkdir(parents=True, exist_ok=True)
+    (root / "prompt.txt").write_text(SYSTEM_PROMPT, encoding="utf-8")
+    print(f"Evaluation output: {root}")
     model = SentenceTransformer(MODEL_NAME, device="cpu")
     class LocalEmbeddings(Embeddings):
         def embed_documents(self, texts):
@@ -46,7 +52,7 @@ def main():
     with pd.ExcelWriter(root / "ragas_results.xlsx", engine="xlsxwriter") as writer:
         frame.to_excel(writer, sheet_name="Per question", index=False)
         frame.select_dtypes("number").agg(["mean", "count"]).to_excel(writer, sheet_name="Summary")
-        pd.DataFrame([{"timestamp_utc":datetime.now(timezone.utc).isoformat(), "embedding_model":MODEL_NAME, "llm":llm_name, "judge":judge_name, "top_k":5, "questions":len(samples), "reference_status":"Team golden questions; reference answers drafted from bundled Wiki texts; review before final defense", "limitation":"LLM judge is an automated estimate; NaN means metric failed, not zero."}]).to_excel(writer, sheet_name="Run metadata", index=False)
+        pd.DataFrame([{"prompt_id": prompt_id, "timestamp_utc":datetime.now(timezone.utc).isoformat(), "embedding_model":MODEL_NAME, "llm":llm_name, "judge":judge_name, "top_k":5, "questions":len(samples), "reference_status":"Team golden questions; reference answers drafted from bundled Wiki texts; review before final defense", "limitation":"LLM judge is an automated estimate; NaN means metric failed, not zero."}]).to_excel(writer, sheet_name="Run metadata", index=False)
     print(frame.select_dtypes("number").mean(), flush=True)
 
 if __name__ == "__main__":

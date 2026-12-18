@@ -108,7 +108,11 @@ python evaluation/run_evaluation.py
 
 The script saves actual generated answers, retrieved contexts, five RAGAS
 metrics, CSV and an Excel workbook with per-question results, averages and run
-metadata. It resumes generation from `responses.json`; remove that file only
+metadata. The published scores in `evaluation/` use the original
+`BASELINE_PROMPT`. The app now defaults to `SYSTEM_PROMPT` in
+`source/generation.py`. New evaluations store the prompt, answers and reports
+under `evaluation/runs/<prompt-hash>/` and resume from that directory's
+`responses.json`. Remove that file only
 when deliberately starting a fresh experiment. Keep a separate result directory
 when changing models or retrieval settings.
 
